@@ -42,6 +42,7 @@ jobs:
 
     env:
       OMP_NUM_THREADS: 1
+      TEST_STREAMS: 8
       UV_EXCLUDE: ${{ github.workspace}}/.uv-exclude.txt
 
     steps:
@@ -123,14 +124,34 @@ jobs:
         id: run_pytest
         run: |
           . .venv/bin/activate
-          python -m pytest -m 'not longtest' --junit-xml=test_results.xml
+          if curl -fsSLO https://api.cloudflare.com/client/v4/accounts/${{ secrets.CLOUDFLARE_ACCOUNT_ID }}/storage/kv/namespaces/${{ vars.CLOUDFLARE_NAMESPACE_ID }}/values/test_durations.json -H "Authorization: Bearer ${{ secrets.CLOUDFLARE_API_TOKEN }}"; then
+            export SPLIT_ALG="--splitting-algorithm least_duration --durations-path=./test_durations.json"
+          else
+            echo "COULD NOT RETRIEVE DURATIONS FILE"
+          fi
+          seq ${TEST_STREAMS} | xargs -P ${TEST_STREAMS} -I{} -- bash -c "python -m pytest -v --splits ${TEST_STREAMS} --group {} -m 'not longtest' --junit-xml=test_results{}.xml ${SPLIT_ALG} > job{}.log 2>&1"
+        shell: bash
+
+      - name: Display pytest output
+        if: ${{ !cancelled() && steps.run_pytest.conclusion != 'skipped' }}
+        run: |
+          for (( i=1; i<=${TEST_STREAMS}; i++ )); do
+            echo "========= TEST STREAM ${i} OUTPUT ========="
+            if [[ -f "job${i}.log" ]]; then
+              cat "job${i}.log"
+            else
+              echo "          TEST STREAM ${i} MISSING"
+            fi
+            echo "==========================================="
+          done
+        shell: bash
 
       - name: Pytest report
         uses: mikepenz/action-junit-report@v6.7.1
         if: ${{ !cancelled() && steps.run_pytest.conclusion != 'skipped' }}
         with:
           check_name: Test suite report
-          report_paths: test_results.xml
+          report_paths: test_results*.xml
           include_passed: true
           annotate_only: true
 
