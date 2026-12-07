@@ -51,17 +51,6 @@ jobs:
           extra-packages: >-
             time gcc cmake libsqlite3-dev libhwloc-dev libgtest-dev
 
-      - name: Fix OpenMPI installation
-        run: |
-            # Remove block on files in /usr/share/doc being installed
-            rm /etc/dpkg/dpkg.cfg.d/excludes
-            apt reinstall libprrte-dev
-            for i in /usr/share/doc/libprrte-dev/*; do
-              [[ ${i#*\.} == "txt.gz" ]] && gunzip $i
-            done
-            ln -s /usr/share/doc/libprrte-dev /usr/lib/x86_64-linux-gnu/prrte3/share/prte
-        shell: bash
-
       - name: Fetch G-ADOPT
         uses: $/.github/actions/fetch-gadopt
 
