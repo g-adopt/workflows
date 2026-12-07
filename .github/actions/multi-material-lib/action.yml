@@ -21,12 +21,15 @@ runs:
         persist-credentials: false
 
     - name: Compile flib (Trim et al., 2023)
+      env:
+        VENV_PATH: ${{ inputs.venv-path }}
+        INSTALL_PATH: ${{ inputs.install-path }}
       run: |
-        source "${{ inputs.venv-path }}/bin/activate"
+        source "${VENV_PATH}/bin/activate"
         uv pip install meson
         cd flib/Python
-        rm *.so
+        rm -- *.so
         sed -i 's/f2py3/f2py/' create_library.sh
         source create_library.sh
-        cp *.so "${{ inputs.install-path }}"
+        cp -- *.so "${INSTALL_PATH}"
       shell: bash
