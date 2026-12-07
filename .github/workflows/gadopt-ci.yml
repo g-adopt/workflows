@@ -70,19 +70,10 @@ jobs:
         with:
           extras: demos,optimisation,gplates
 
-      - name: Fetch task spooler
-        uses: actions/checkout@v5.1.0
-        with:
-          repository: dsroberts/tsp_for_hpc
-          path: ./tsp
-          ref: ${{ vars.TSP_VERSION }}
-          persist-credentials: false
-
       - name: Build task spooler
-        run: |
-          cmake ./tsp -B ./tsp_build
-          cmake --build ./tsp_build
-          mv ./tsp_build/tsp-hpc /usr/local/bin/tsp
+        uses: $/.github/actions/task-spooler
+        with:
+          version: ${{ vars.TSP_VERSION }}
 
       - name: Check out repository linked to Trim et al. (2023)
         uses: actions/checkout@v5.1.0
