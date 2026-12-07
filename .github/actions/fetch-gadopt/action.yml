@@ -1,0 +1,16 @@
+name: Fetch G-ADOPT
+description: Clone G-ADOPT and fetch LFS artifacts
+
+runs:
+  using: composite
+  steps:
+  - name: Clone repository
+    uses: actions/checkout@v5.1.0
+    with:
+      lfs: true
+      persist-credentials: false
+
+  - name: Fetch LFS artifacts
+    run: |
+      git lfs checkout
+    shell: bash

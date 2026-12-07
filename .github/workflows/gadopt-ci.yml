@@ -62,19 +62,13 @@ jobs:
             ln -s /usr/share/doc/libprrte-dev /usr/lib/x86_64-linux-gnu/prrte3/share/prte
         shell: bash
 
-      - uses: actions/checkout@v5.1.0
-        with:
-          lfs: true
-          persist-credentials: false
+      - name: Fetch G-ADOPT
+        uses: $/.github/actions/fetch-gadopt
 
       - name: Set up Python environment
         uses: $/.github/actions/setup-python-environment
         with:
           extras: demos,optimisation,gplates
-
-      - name: Fetch LFS artifacts
-        run: |
-          git lfs checkout
 
       - name: Fetch task spooler
         uses: actions/checkout@v5.1.0
