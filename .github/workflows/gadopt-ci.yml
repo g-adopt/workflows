@@ -75,23 +75,10 @@ jobs:
         with:
           version: ${{ vars.TSP_VERSION }}
 
-      - name: Check out repository linked to Trim et al. (2023)
-        uses: actions/checkout@v5.1.0
+      - name: Build flib
+        uses: $/.github/actions/multi-material-lib
         with:
-          repository: seantrim/exact-thermochem-solution
-          path: ./flib
-          persist-credentials: false
-
-      - name: Compile flib (Trim et al., 2023)
-        run: |
-          source .venv/bin/activate
-          uv pip install meson
-          cd flib/Python
-          rm *.so
-          sed -i 's/f2py3/f2py/' create_library.sh
-          source create_library.sh
-          cp *.so ../../tests/multi_material
-        shell: bash
+          install-path: ../../tests/multi_material
 
       - name: Run test
         id: run_tests
