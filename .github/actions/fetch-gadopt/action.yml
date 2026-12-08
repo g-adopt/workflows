@@ -10,6 +10,11 @@ runs:
       lfs: true
       persist-credentials: false
 
+  - name: Configure Git safe directory
+    shell: bash
+    run: |
+      git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
   - name: Fetch LFS artifacts
     run: |
       git lfs checkout

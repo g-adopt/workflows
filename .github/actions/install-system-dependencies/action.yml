@@ -25,11 +25,6 @@ runs:
             zlib1g-dev \
             $EXTRA_PACKAGES
 
-    - name: Configure Git safe directory
-      shell: bash
-      run: |
-        git config --global --add safe.directory "$GITHUB_WORKSPACE"
-
     - name: Fix OpenMPI installation
       run: |
           # Remove block on files in /usr/share/doc being installed
