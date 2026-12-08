@@ -1,0 +1,105 @@
+name: G-ADOPT update test timings
+
+on:
+  workflow_call:
+    inputs:
+      target_container:
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Benchmark regression test
+    runs-on:
+      group: "Main CI"
+    container:
+      # Prefer specific branch, then PR label, then actual branch
+      # Default to dev-main
+      image: >-
+        firedrakeproject/firedrake-vanilla-default:dev-main
+      options: --cap-add SYS_NICE --shm-size=1024m
+
+    concurrency:
+      group: testing-${{ github.event.pull_request.number|| github.run_id }}
+      cancel-in-progress: true
+
+    env:
+      OMP_NUM_THREADS: 1
+      UV_EXCLUDE: ${{ github.workspace}}/.uv-exclude.txt
+
+    steps:
+      - name: Install prerequisites
+        uses: $/.github/actions/install-system-dependencies
+        with:
+          extra-packages: >-
+            time gcc cmake libsqlite3-dev libhwloc-dev libgtest-dev
+
+      - name: Fetch G-ADOPT
+        uses: $/.github/actions/fetch-gadopt
+
+      - name: Set up Python environment
+        uses: $/.github/actions/setup-python-environment
+        with:
+          extras: demos,optimisation,gplates
+
+      - name: Build task spooler
+        uses: $/.github/actions/task-spooler
+        with:
+          version: ${{ vars.TSP_VERSION }}
+
+      - name: Build flib
+        uses: $/.github/actions/multi-material-lib
+        with:
+          install-path: ../../tests/multi_material
+
+      - name: Run test
+        id: run_tests
+        run: |
+          firedrake-clean
+          tsp --timeout -T 9000
+          tsp --memprof
+          . .venv/bin/activate
+          doit run --process $(nproc --all) --continue --always-execute run_case || true
+        env:
+          GADOPT_LOGLEVEL: INFO
+
+      - name: Pytest
+        id: run_pytest
+        run: |
+          . .venv/bin/activate
+          python -m pytest -v -m 'not longtest' --store-durations --durations-path=./test_durations.json --junit-xml=test_results.xml
+        shell: bash
+
+      - name: Upload test durations
+        run: |
+          curl -fsSL -X PUT https://api.cloudflare.com/client/v4/accounts/${{ secrets.CLOUDFLARE_ACCOUNT_ID }}/storage/kv/namespaces/${{ vars.CLOUDFLARE_NAMESPACE_ID }}/values/test_durations.json -H "Authorization: Bearer ${{ secrets.CLOUDFLARE_API_TOKEN }}" -H "Content-Type: multipart/form-data" -F value=@./test_durations.json
+
+      - name: Pytest report
+        uses: mikepenz/action-junit-report@v6.7.1
+        if: ${{ !cancelled() && steps.run_pytest.conclusion != 'skipped' }}
+        with:
+          check_name: Test suite report
+          report_paths: test_results*.xml
+          include_passed: true
+          annotate_only: true
+
+      - name: Output timing information
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          tsp --gh-summary >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload run log
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6.0.0
+        with:
+          name: run-log
+          path: /tmp/tsp_db.sqlite3
+
+      - name: Cleanup caches
+        if: always()
+        uses: $/.github/actions/cleanup-caches
