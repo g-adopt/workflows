@@ -12,6 +12,11 @@ workflows:
         - 'actions/checkout@v5.1.0'
         - 'actions/upload-artifact@v6.0.0'
         - 'astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d'
+    '.github/workflows/gadopt-update-test-timings.yml':
+        - 'actions/checkout@v5.1.0'
+        - 'actions/upload-artifact@v6.0.0'
+        - 'astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d'
+        - 'mikepenz/action-junit-report@v6.7.1'
 dependencies:
     'actions/checkout@v5.1.0':
         ref: 'v5.1.0'
