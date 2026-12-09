@@ -1,0 +1,25 @@
+name: Build task spooler
+description: Fetch and build the G-ADOPT clone of TSP
+
+inputs:
+  version:
+    description: Version of TSP to build
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Fetch task spooler
+      uses: actions/checkout@v5.1.0
+      with:
+        repository: dsroberts/tsp_for_hpc
+        path: ./tsp
+        ref: ${{ inputs.version }}
+        persist-credentials: false
+
+    - name: Build task spooler
+      run: |
+        cmake ./tsp -B ./tsp_build
+        cmake --build ./tsp_build
+        mv ./tsp_build/tsp-hpc /usr/local/bin/tsp
+      shell: bash

@@ -1,0 +1,35 @@
+name: Compile flib (Trim et al., 2023)
+description: Fetch and compile the repository linked to Trim et al. (2023)
+
+inputs:
+  install-path:
+    description: Path into which shared library should be installed
+    required: true
+  venv-path:
+    description: Path of virtual environment to use to build the library
+    required: false
+    default: .venv
+
+runs:
+  using: composite
+  steps:
+    - name: Check out repository linked to Trim et al. (2023)
+      uses: actions/checkout@v5.1.0
+      with:
+        repository: seantrim/exact-thermochem-solution
+        path: ./flib
+        persist-credentials: false
+
+    - name: Compile flib (Trim et al., 2023)
+      env:
+        VENV_PATH: ${{ inputs.venv-path }}
+        INSTALL_PATH: ${{ inputs.install-path }}
+      run: |
+        source "${VENV_PATH}/bin/activate"
+        uv pip install meson
+        cd flib/Python
+        rm -- *.so
+        sed -i 's/f2py3/f2py/' create_library.sh
+        source create_library.sh
+        cp -- *.so "${INSTALL_PATH}"
+      shell: bash
