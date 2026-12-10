@@ -17,8 +17,6 @@ jobs:
     runs-on:
       group: "Main CI"
     container:
-      # Prefer specific branch, then PR label, then actual branch
-      # Default to dev-main
       image: >-
         firedrakeproject/firedrake-vanilla-default:dev-main
       options: --cap-add SYS_NICE --shm-size=1024m
