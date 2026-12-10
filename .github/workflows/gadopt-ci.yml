@@ -7,6 +7,11 @@ on:
         type: string
         required: false
         default: ""
+    secrets:
+      CLOUDFLARE_ACCOUNT_ID:
+        required: false
+      CLOUDFLARE_API_TOKEN:
+        required: false
 
 permissions:
   contents: read
@@ -85,10 +90,14 @@ jobs:
         id: run_pytest
         run: |
           . .venv/bin/activate
-          if curl -fsSLO https://api.cloudflare.com/client/v4/accounts/${{ secrets.CLOUDFLARE_ACCOUNT_ID }}/storage/kv/namespaces/${{ vars.CLOUDFLARE_NAMESPACE_ID }}/values/test_durations.json -H "Authorization: Bearer ${{ secrets.CLOUDFLARE_API_TOKEN }}"; then
-            export SPLIT_ALG="--splitting-algorithm least_duration --durations-path=./test_durations.json"
+          if [[ "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}" ]]; then
+            if curl -fsSLO https://api.cloudflare.com/client/v4/accounts/${{ secrets.CLOUDFLARE_ACCOUNT_ID }}/storage/kv/namespaces/${{ vars.CLOUDFLARE_NAMESPACE_ID }}/values/test_durations.json -H "Authorization: Bearer ${{ secrets.CLOUDFLARE_API_TOKEN }}"; then
+              export SPLIT_ALG="--splitting-algorithm least_duration --durations-path=./test_durations.json"
+            else
+              echo "COULD NOT RETRIEVE DURATIONS FILE"
+            fi
           else
-            echo "COULD NOT RETRIEVE DURATIONS FILE"
+            echo "Cloudflare details not provided, falling back to default splitting"
           fi
           seq ${TEST_STREAMS} | xargs -P ${TEST_STREAMS} -I{} -- bash -c "python -m pytest -v --splits ${TEST_STREAMS} --group {} -m 'not longtest' --junit-xml=test_results{}.xml ${SPLIT_ALG} > job{}.log 2>&1"
         shell: bash
