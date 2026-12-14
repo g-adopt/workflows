@@ -17,12 +17,7 @@ runs:
       run: |
         apt update
         apt install -y \
-            git-lfs gmsh patchelf proj-bin unzip \
-            libboost-dev libboost-program-options-dev libboost-python-dev libboost-thread-dev \
-            libcgal-dev libgdal-dev libproj-dev \
-            libgl1-mesa-dev libglew-dev libglu1-mesa-dev \
-            libqt5opengl5-dev libqt5svg5-dev libqt5xmlpatterns5-dev libqwt-qt5-dev \
-            zlib1g-dev \
+            git-lfs gmsh patchelf unzip libboost-dev \
             $EXTRA_PACKAGES
 
     - name: Fix OpenMPI installation

@@ -21,11 +21,6 @@ runs:
       shell: bash
       run: uv venv --system-site-packages
 
-    - name: Install PyGPlates override
-      shell: bash
-      run: |
-        uv pip install 'pygplates @ git+https://github.com/dsroberts/GPlates.git@PyGPlates-1.0.0'
-
     - name: Install Python dependencies
       shell: bash
       env:
