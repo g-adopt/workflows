@@ -106,13 +106,13 @@ jobs:
         if: ${{ !cancelled() && steps.run_pytest.conclusion != 'skipped' }}
         run: |
           for (( i=1; i<=${TEST_STREAMS}; i++ )); do
-            echo "========= TEST STREAM ${i} OUTPUT ========="
+            echo "::group::Test stream ${i} output"
             if [[ -f "job${i}.log" ]]; then
               cat "job${i}.log"
             else
-              echo "          TEST STREAM ${i} MISSING"
+              echo "TEST STREAM ${i} MISSING"
             fi
-            echo "==========================================="
+            echo "::endgroup::"
           done
         shell: bash
 
