@@ -2,11 +2,11 @@ name: G-ADOPT update test timings
 
 on:
   workflow_call:
-    inputs:
-      target_container:
-        type: string
-        required: false
-        default: ""
+    secrets:
+      CLOUDFLARE_ACCOUNT_ID:
+        required: true
+      CLOUDFLARE_API_TOKEN:
+        required: true
 
 permissions:
   contents: read
@@ -17,8 +17,6 @@ jobs:
     runs-on:
       group: "Main CI"
     container:
-      # Prefer specific branch, then PR label, then actual branch
-      # Default to dev-main
       image: >-
         firedrakeproject/firedrake-vanilla-default:dev-main
       options: --cap-add SYS_NICE --shm-size=1024m
